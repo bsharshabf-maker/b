@@ -1,0 +1,47 @@
+import logging
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
+
+# تمكين التسجيل
+logging.basicConfig(
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    level=logging.INFO
+)
+
+# تعريف الأزرار والقوائم
+keyboard = [
+    [InlineKeyboardButton("زر 1", callback_data='1')],
+    [InlineKeyboardButton("زر 2", callback_data='2')],
+    [InlineKeyboardButton("زر 3", callback_data='3')],
+]
+
+reply_markup = InlineKeyboardMarkup(keyboard)
+
+# أمر البدء
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text('مرحباً! أنا البوت الخاص بك.', reply_markup=reply_markup)
+
+# معالجة الضغط على الأزرار
+async def button(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    query = update.callback_query
+    await query.answer()
+    await query.edit_message_text(text=f"تم اختيار الزر: {query.data}")
+
+# أمر المساعدة
+async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("استخدم /start لبدء التفاعل مع البوت.")
+
+def main():
+    # إعداد البوت مع التوكن الخاص بك - استبدلي YOUR_TOKEN_HERE بالتوكن الحقيقي
+    application = Application.builder().token(7955238329:AAFgevR32UFriY0-ys2Qu_v2JQuVfzVrtzQ).build()
+
+    # إضافة handlers
+    application.add_handler(CommandHandler("start", start))
+    application.add_handler(CommandHandler("help", help_command))
+    application.add_handler(CallbackQueryHandler(button))
+
+    # بدء البوت
+    application.run_polling()
+
+if __name__ == '__main__':
+    main()
